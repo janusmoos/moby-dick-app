@@ -1,4 +1,4 @@
-const CACHE = 'moby-v4';
+const CACHE = 'moby-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ const ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/moby-dick_icon_2.png',
+  './icons/moby-dick_icon_3.png',
+  './icons/woodcut-icons.svg',
 ];
 
 self.addEventListener('install', (e) => {

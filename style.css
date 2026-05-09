@@ -1,11 +1,15 @@
 :root {
-  --bg: #12111e;
-  --panel: #1a1830;
-  --border: #2e2848;
-  --gold: #c9a96e;
-  --muted: #6b5e45;
-  --text: #d4c4a8;
-  --accent: #0e2040;
+  --bg: #f4efe4;
+  --panel: #ece6d9;
+  --panel-raised: #e3dcc8;
+  --border: rgba(15, 31, 53, 0.22);
+  --text: #0f1f35;
+  --muted: #5a6270;
+  --accent: #0a1628;
+  --accent-soft: #152a45;
+  --on-accent: #f4efe4;
+  --link: #0d3a5c;
+  --err: #8b3a2a;
   --font: Georgia, 'Times New Roman', serif;
   --max-w: 500px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -29,6 +33,33 @@ body {
   line-height: 1.45;
   color: var(--text);
   background: var(--bg);
+}
+
+.wc-svg {
+  display: block;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.wc-svg--tab {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.wc-svg--btn {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.wc-inline {
+  display: inline-block;
+  vertical-align: -0.2em;
+  margin-left: 0.15rem;
+}
+
+.wc-inline.wc-svg {
+  width: 1em;
+  height: 1em;
 }
 
 .app-shell {
@@ -68,17 +99,17 @@ body {
   width: 44px;
   height: 44px;
   flex-shrink: 0;
-  border-radius: 10px;
+  border-radius: 4px;
   object-fit: cover;
-  border: 1px solid var(--border);
-  box-shadow: 0 1px 0 rgba(201, 169, 110, 0.15);
+  border: 2px solid var(--accent);
+  box-shadow: none;
 }
 
 .app-header h1 {
   margin: 0;
   font-size: 1.15rem;
   font-weight: normal;
-  color: var(--gold);
+  color: var(--accent);
   letter-spacing: 0.02em;
 }
 
@@ -92,12 +123,12 @@ body {
 }
 
 .btn-icon {
-  border: 1px solid var(--border);
+  border: 2px solid var(--accent);
   background: var(--panel);
-  color: var(--gold);
+  color: var(--accent);
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 8px;
+  border-radius: 4px;
   font-size: 1.1rem;
   cursor: pointer;
   flex-shrink: 0;
@@ -107,7 +138,7 @@ body {
 }
 
 .btn-icon:active {
-  background: var(--accent);
+  background: var(--panel-raised);
 }
 
 .chapter-bar {
@@ -128,15 +159,15 @@ body {
 .chapter-bar input[type='range'] {
   flex: 1;
   min-width: 0;
-  accent-color: var(--gold);
+  accent-color: var(--accent);
 }
 
 .chapter-bar input[type='number'] {
   width: 3.25rem;
   padding: 0.35rem 0.4rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
   color: var(--text);
   font-family: inherit;
   font-size: 0.95rem;
@@ -153,15 +184,23 @@ body {
 
 .tabs button {
   margin: 0;
-  padding: 0.5rem 0.15rem;
+  padding: 0.45rem 0.12rem;
   border: none;
   border-right: 1px solid var(--border);
   background: var(--panel);
   color: var(--muted);
   font-family: inherit;
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   cursor: pointer;
-  line-height: 1.2;
+  line-height: 1.15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
 }
 
 .tabs button:last-child {
@@ -170,7 +209,11 @@ body {
 
 .tabs button[aria-selected='true'] {
   background: var(--accent);
-  color: var(--gold);
+  color: var(--on-accent);
+}
+
+.tabs button[aria-selected='true'] .wc-svg {
+  color: var(--on-accent);
 }
 
 main {
@@ -191,8 +234,8 @@ main {
 
 .card {
   background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
   padding: 0.85rem 1rem;
   margin-bottom: 0.65rem;
 }
@@ -201,11 +244,17 @@ main {
   margin: 0 0 0.35rem;
   font-size: 1rem;
   font-weight: normal;
-  color: var(--gold);
+  color: var(--accent);
   display: flex;
-  align-items: baseline;
-  gap: 0.35rem;
+  align-items: center;
+  gap: 0.45rem;
   flex-wrap: wrap;
+}
+
+.card h3 .wc-svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--accent-soft);
 }
 
 .card .meta {
@@ -220,8 +269,8 @@ main {
 }
 
 .chapter-item {
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
   margin-bottom: 0.5rem;
   overflow: hidden;
   background: var(--panel);
@@ -232,24 +281,35 @@ main {
   cursor: pointer;
   list-style: none;
   font-size: 0.95rem;
-  color: var(--gold);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
 }
 
+.chapter-summary-text {
+  min-width: 0;
+  text-align: left;
+}
+
+.chapter-chevron {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+}
+
+.chapter-chevron .wc-svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  transition: transform 0.15s ease;
+}
+
 .chapter-item summary::-webkit-details-marker {
   display: none;
 }
 
-.chapter-item summary::after {
-  content: '▾';
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.chapter-item[open] summary::after {
+.chapter-item[open] .chapter-chevron .wc-svg {
   transform: rotate(180deg);
 }
 
@@ -265,7 +325,7 @@ main {
 }
 
 .chapter-body .err {
-  color: #c97a6e;
+  color: var(--err);
 }
 
 .chapter-body .excerpt-en {
@@ -278,12 +338,36 @@ main {
   margin-bottom: 1rem;
 }
 
+.search-row--wc {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+}
+
+.search-row--wc .wc-svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--accent-soft);
+}
+
+.search-row--wc input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0;
+}
+
 .search-row input {
   width: 100%;
   padding: 0.55rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
   color: var(--text);
   font-family: inherit;
   font-size: 1rem;
@@ -300,9 +384,9 @@ main {
 .lookup-form textarea {
   width: 100%;
   padding: 0.55rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
   color: var(--text);
   font-family: inherit;
   font-size: 1rem;
@@ -317,10 +401,10 @@ main {
 .btn-primary {
   width: 100%;
   padding: 0.65rem 1rem;
-  border: 1px solid var(--gold);
-  border-radius: 8px;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
   background: var(--accent);
-  color: var(--gold);
+  color: var(--on-accent);
   font-family: inherit;
   font-size: 1rem;
   cursor: pointer;
@@ -336,10 +420,10 @@ main {
   width: 100%;
   padding: 0.55rem 0.75rem;
   margin-bottom: 0.45rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
   background: var(--panel);
-  color: var(--gold);
+  color: var(--accent);
   font-family: inherit;
   font-size: 0.92rem;
   cursor: pointer;
@@ -347,7 +431,7 @@ main {
 }
 
 .btn-secondary:active {
-  background: var(--accent);
+  background: var(--panel-raised);
 }
 
 .lookup-buttons {
@@ -359,9 +443,9 @@ main {
 }
 
 dialog {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--panel);
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  background: var(--bg);
   color: var(--text);
   padding: 1.25rem;
   max-width: calc(var(--max-w) - 2rem);
@@ -369,14 +453,14 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(15, 31, 53, 0.35);
 }
 
 dialog h2 {
   margin: 0 0 0.75rem;
   font-size: 1.1rem;
   font-weight: normal;
-  color: var(--gold);
+  color: var(--accent);
 }
 
 dialog label {
@@ -390,9 +474,9 @@ dialog input[type='password'],
 dialog input[type='text'] {
   width: 100%;
   padding: 0.55rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
   color: var(--text);
   font-family: inherit;
   font-size: 1rem;
@@ -408,18 +492,18 @@ dialog input[type='text'] {
 
 .dialog-actions button {
   padding: 0.5rem 1rem;
-  border-radius: 8px;
+  border-radius: 4px;
   font-family: inherit;
   cursor: pointer;
-  border: 1px solid var(--border);
-  background: var(--bg);
+  border: 2px solid var(--border);
+  background: var(--panel);
   color: var(--text);
 }
 
 .dialog-actions button.primary {
   background: var(--accent);
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 .note-small {
@@ -454,7 +538,7 @@ dialog input[type='text'] {
 }
 
 .about-links a {
-  color: var(--gold);
+  color: var(--link);
 }
 
 .empty-state {
@@ -473,8 +557,8 @@ dialog input[type='text'] {
   margin: 1.25rem 0 0.65rem;
   font-size: 1rem;
   font-weight: normal;
-  color: var(--gold);
-  border-bottom: 1px solid var(--border);
+  color: var(--accent);
+  border-bottom: 2px solid var(--border);
   padding-bottom: 0.35rem;
 }
 
@@ -491,8 +575,8 @@ dialog input[type='text'] {
   width: 100%;
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  border-radius: 4px;
+  border: 2px solid var(--border);
 }
 
 .img-credit {
@@ -505,10 +589,10 @@ dialog input[type='text'] {
   position: relative;
   width: 100%;
   margin: 0.5rem 0 0.75rem;
-  border-radius: 8px;
+  border-radius: 4px;
   overflow: hidden;
-  border: 1px solid var(--border);
-  background: #0a0a12;
+  border: 2px solid var(--border);
+  background: #dfe6ef;
 }
 
 .embed-shell iframe {
@@ -520,12 +604,15 @@ dialog input[type='text'] {
 
 a.resource-open {
   text-decoration: none;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   text-align: center;
 }
 
 a.resource-extra {
-  color: var(--gold);
+  color: var(--link);
   font-size: 0.88rem;
 }
 

@@ -4,6 +4,12 @@ import { RESOURCE_SECTIONS } from './resources.js';
 
 const CHAPTER_MAX = 135;
 const LS_CHAPTER = 'current_chapter';
+const WC_SPRITE = 'icons/woodcut-icons.svg';
+
+/** @param {string} id symbol id uden # */
+function wcUse(id, className = 'wc-svg wc-inline') {
+  return `<svg class="${className}" aria-hidden="true" focusable="false" width="16" height="16"><use href="${WC_SPRITE}#${id}"/></svg>`;
+}
 
 /** @type {Map<number, { n: number, title: string, excerpt: string }>} */
 const summaryByN = new Map(CHAPTER_SUMMARIES.map((row) => [row.n, row]));
@@ -76,7 +82,7 @@ function renderPeople() {
     .map(
       (c) => `
     <article class="card">
-      <h3><span aria-hidden="true">${c.em}</span> ${escapeHtml(c.name)}</h3>
+      <h3>${wcUse('wc-face', 'wc-svg')} ${escapeHtml(c.name)}</h3>
       <div class="meta">${escapeHtml(c.role)} · første gang kap. ${c.ch}</div>
       <p>${escapeHtml(c.desc)}</p>
     </article>`,
@@ -111,7 +117,8 @@ function renderChapters() {
     det.dataset.chapter = String(n);
     const sum = document.createElement('summary');
     const row = summaryByN.get(n);
-    sum.textContent = row ? `Kapitel ${n} · ${row.title}` : `Kapitel ${n}`;
+    const titleText = row ? `Kapitel ${n} · ${row.title}` : `Kapitel ${n}`;
+    sum.innerHTML = `<span class="chapter-summary-text">${escapeHtml(titleText)}</span><span class="chapter-chevron">${wcUse('wc-chevron', 'wc-svg')}</span>`;
     const body = document.createElement('div');
     body.className = 'chapter-body';
     body.innerHTML = chapterBodyHtml(n);
@@ -177,12 +184,12 @@ function renderResourceItem(item) {
   }
   if (item.link) {
     parts.push(
-      `<p><a class="btn-secondary resource-open" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Åbn i browser ↗</a></p>`,
+      `<p><a class="btn-secondary resource-open" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Åbn i browser${wcUse('wc-external')}</a></p>`,
     );
   }
   if (item.extraLink && item.extraLink.href) {
     parts.push(
-      `<p><a class="resource-extra" href="${escapeHtml(item.extraLink.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.extraLink.label)} ↗</a></p>`,
+      `<p><a class="resource-extra" href="${escapeHtml(item.extraLink.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.extraLink.label)}${wcUse('wc-external')}</a></p>`,
     );
   }
   parts.push(`<p class="attribution">${escapeHtml(item.attribution)}</p>`);
