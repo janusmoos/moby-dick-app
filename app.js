@@ -1,27 +1,26 @@
 import { CHARS, GLOSSARY } from './data.js';
-import { getKey, setKey, callClaude } from './api.js';
+import { CHAPTER_SUMMARIES } from './summaries.js';
 
 const CHAPTER_MAX = 135;
 const LS_CHAPTER = 'current_chapter';
+
+/** @type {Map<number, { n: number, title: string, excerpt: string }>} */
+const summaryByN = new Map(CHAPTER_SUMMARIES.map((row) => [row.n, row]));
 
 const el = {
   chSlider: document.getElementById('ch-slider'),
   chInput: document.getElementById('ch-input'),
   peopleHint: document.getElementById('people-hint'),
   peopleList: document.getElementById('people-list'),
+  chaptersHint: document.getElementById('chapters-hint'),
   chaptersList: document.getElementById('chapters-list'),
   glossarySearch: document.getElementById('glossary-search'),
   glossaryList: document.getElementById('glossary-list'),
   lookupForm: document.getElementById('lookup-form'),
   lookupWord: document.getElementById('lookup-word'),
-  lookupQuote: document.getElementById('lookup-quote'),
-  lookupSubmit: document.getElementById('lookup-submit'),
-  lookupResult: document.getElementById('lookup-result'),
-  btnSettings: document.getElementById('btn-settings'),
-  settingsDialog: document.getElementById('settings-dialog'),
-  apiKeyInput: document.getElementById('api-key-input'),
-  settingsSave: document.getElementById('settings-save'),
-  settingsCancel: document.getElementById('settings-cancel'),
+  btnAbout: document.getElementById('btn-about'),
+  aboutDialog: document.getElementById('about-dialog'),
+  aboutClose: document.getElementById('about-close'),
 };
 
 const tabButtons = [...document.querySelectorAll('.tabs [role="tab"]')];
@@ -62,15 +61,6 @@ function setChapterControls() {
   el.chInput.value = String(currentChapter);
 }
 
-function syncChapterFromControls() {
-  currentChapter = clampChapter(el.chSlider.value);
-  el.chSlider.value = String(currentChapter);
-  el.chInput.value = String(currentChapter);
-  saveChapter();
-  renderPeople();
-  renderChapters();
-}
-
 function renderPeople() {
   const visible = CHARS.filter((c) => c.ch <= currentChapter);
   el.peopleHint.textContent = `${visible.length} personer introduceret t.o.m. kapitel ${currentChapter}`;
@@ -90,22 +80,37 @@ function renderPeople() {
     .join('');
 }
 
+function chapterBodyHtml(n) {
+  const row = summaryByN.get(n);
+  if (!row) {
+    return '<p class="err">Mangler uddrag for dette kapitel.</p>';
+  }
+  const title = escapeHtml(row.title);
+  const excerpt = escapeHtml(row.excerpt);
+  return `
+    <p class="meta">Engelsk kapiteltitel: <em>${title}</em></p>
+    <p class="excerpt-en">${excerpt}</p>
+    <p class="meta">Uddrag fra Herman Melville (1851), via Project Gutenberg #2701 — public domain.</p>
+  `;
+}
+
 function renderChapters() {
+  el.chaptersHint.textContent =
+    'Kapitler 1–' +
+    currentChapter +
+    ': korte uddrag på engelsk fra kapitlernes begyndelse (ikke fuld tekst). Spoilere kan forekomme i uddragene.';
+
   const frag = document.createDocumentFragment();
   for (let n = 1; n <= currentChapter; n++) {
     const det = document.createElement('details');
     det.className = 'chapter-item';
     det.dataset.chapter = String(n);
     const sum = document.createElement('summary');
-    sum.textContent = `Kapitel ${n}`;
+    const row = summaryByN.get(n);
+    sum.textContent = row ? `Kapitel ${n} · ${row.title}` : `Kapitel ${n}`;
     const body = document.createElement('div');
     body.className = 'chapter-body';
-    const cached = localStorage.getItem(`summary_ch_${n}`);
-    if (cached) {
-      body.innerHTML = `<p>${escapeHtml(cached)}</p>`;
-    } else {
-      body.innerHTML = '<p class="loading">Udvid for at hente resumé.</p>';
-    }
+    body.innerHTML = chapterBodyHtml(n);
     det.append(sum, body);
     frag.appendChild(det);
   }
@@ -137,21 +142,6 @@ function renderGlossary(filter) {
     .join('');
 }
 
-function lookupCacheKey(word) {
-  const w = word.trim().toLowerCase().replace(/\s+/g, '_');
-  return `lookup_${w.slice(0, 120)}`;
-}
-
-function openSettings(prefill = false) {
-  if (prefill || getKey()) el.apiKeyInput.value = getKey();
-  else el.apiKeyInput.value = '';
-  el.settingsDialog.showModal();
-}
-
-function closeSettings() {
-  el.settingsDialog.close();
-}
-
 function selectTab(id) {
   tabButtons.forEach((b) => {
     const on = b.dataset.tab === id;
@@ -163,35 +153,22 @@ function selectTab(id) {
   });
 }
 
-async function onChapterToggle(ev) {
-  const det = ev.target;
-  if (!(det instanceof HTMLDetailsElement) || !det.classList.contains('chapter-item')) return;
-  if (!det.open) return;
-  const n = Number(det.dataset.chapter);
-  const key = `summary_ch_${n}`;
-  const body = det.querySelector('.chapter-body');
-  if (!body) return;
-  const cached = localStorage.getItem(key);
-  if (cached) {
-    body.innerHTML = `<p>${escapeHtml(cached)}</p>`;
+function openLookup(service) {
+  const word = el.lookupWord.value.trim();
+  if (!word) {
+    el.lookupWord.focus();
     return;
   }
-  body.innerHTML = '<p class="loading">Henter…</p>';
-  try {
-    const text = await callClaude(
-      'You are a Moby Dick literary guide. Write a spoiler-free summary of the given chapter only — never reference events from later chapters. Reply in Danish. Max 3 sentences.',
-      `Summarize chapter ${n} of Moby Dick by Herman Melville. No spoilers from later chapters.`,
-    );
-    localStorage.setItem(key, text);
-    body.innerHTML = `<p>${escapeHtml(text)}</p>`;
-  } catch (err) {
-    if (err.message === 'NO_KEY') {
-      body.innerHTML =
-        '<p class="err">Ingen API-nøgle. Åbn ⚙️ Indstillinger og indtast din Anthropic-nøgle.</p>';
-    } else {
-      body.innerHTML = `<p class="err">${escapeHtml(err.message)}</p>`;
-    }
+  const enc = encodeURIComponent(word);
+  let url = '';
+  if (service === 'wiktionary') {
+    url = `https://en.wiktionary.org/wiki/Special:Search?search=${enc}`;
+  } else if (service === 'wikipedia') {
+    url = `https://en.wikipedia.org/wiki/Special:Search?search=${enc}`;
+  } else if (service === 'ordnet') {
+    url = `https://ordnet.dk/ddo/ordbog?query=${enc}`;
   }
+  if (url) window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 el.chSlider.addEventListener('input', () => {
@@ -214,57 +191,27 @@ tabButtons.forEach((b) => {
   b.addEventListener('click', () => selectTab(b.dataset.tab));
 });
 
-el.chaptersList.addEventListener('toggle', onChapterToggle, true);
-
 el.glossarySearch.addEventListener('input', () => {
   renderGlossary(el.glossarySearch.value);
 });
 
-el.btnSettings.addEventListener('click', () => openSettings(true));
-
-el.settingsSave.addEventListener('click', () => {
-  setKey(el.apiKeyInput.value);
-  closeSettings();
+el.btnAbout.addEventListener('click', () => {
+  el.aboutDialog.showModal();
 });
 
-el.settingsCancel.addEventListener('click', () => closeSettings());
+el.aboutClose.addEventListener('click', () => {
+  el.aboutDialog.close();
+});
 
-el.lookupForm.addEventListener('submit', async (e) => {
+el.lookupForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const word = el.lookupWord.value.trim();
-  if (!word) return;
-  const quote = el.lookupQuote.value.trim();
-  const ckey = lookupCacheKey(word);
-  const cached = localStorage.getItem(ckey);
-  if (cached) {
-    el.lookupResult.hidden = false;
-    el.lookupResult.innerHTML = `<h3>${escapeHtml(word)}</h3><p>${escapeHtml(cached)}</p><p class="meta">Fra cache</p>`;
-    return;
-  }
-  el.lookupSubmit.disabled = true;
-  el.lookupResult.hidden = false;
-  el.lookupResult.innerHTML = '<p class="loading">Henter…</p>';
-  const userMsg = quote
-    ? `Explain the word "${word}" as Melville used it in Moby Dick.\n\nContext from the text: "${quote}"`
-    : `Explain the word "${word}" as Melville used it in Moby Dick.`;
-  try {
-    const text = await callClaude(
-      'You are a Moby Dick and 19th-century maritime expert. Explain the given word as Melville used it: its meaning, nautical or archaic nuance, and how it functions in his prose. Reply in Danish, plain text only.',
-      userMsg,
-    );
-    localStorage.setItem(ckey, text);
-    el.lookupResult.innerHTML = `<h3>${escapeHtml(word)}</h3><p>${escapeHtml(text)}</p>`;
-  } catch (err) {
-    if (err.message === 'NO_KEY') {
-      el.lookupResult.innerHTML =
-        '<p class="err">Ingen API-nøgle. Åbn ⚙️ Indstillinger og indtast din Anthropic-nøgle.</p>';
-      openSettings(false);
-    } else {
-      el.lookupResult.innerHTML = `<p class="err">${escapeHtml(err.message)}</p>`;
-    }
-  } finally {
-    el.lookupSubmit.disabled = false;
-  }
+  openLookup('wiktionary');
+});
+
+document.querySelectorAll('[data-service]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    openLookup(btn.getAttribute('data-service'));
+  });
 });
 
 if ('serviceWorker' in navigator) {
@@ -275,7 +222,3 @@ setChapterControls();
 renderPeople();
 renderChapters();
 renderGlossary('');
-
-if (!getKey()) {
-  openSettings(false);
-}

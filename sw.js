@@ -1,11 +1,11 @@
-const CACHE = 'moby-v1';
+const CACHE = 'moby-v2';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './data.js',
-  './api.js',
+  './summaries.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
