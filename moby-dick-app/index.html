@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#12111e" />
+  <meta name="description" content="Læseguide til Herman Melvilles Moby Dick — personer, kapiteluddrag, ordliste og eksterne ordbøger." />
+  <title>Moby Dick Læseguide</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sticky-top">
+      <header class="app-header">
+        <h1>🐋 Moby Dick <span>Læseguide</span></h1>
+        <button type="button" class="btn-icon" id="btn-about" aria-label="Om kilder og indhold">ℹ️</button>
+      </header>
+
+      <section class="chapter-bar" aria-label="Aktuelt kapitel">
+        <label for="ch-slider">Kap.</label>
+        <input type="range" id="ch-slider" min="1" max="135" value="1" aria-valuemin="1" aria-valuemax="135" />
+        <input type="number" id="ch-input" min="1" max="135" value="1" inputmode="numeric" aria-label="Kapitelnummer" />
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Hovedmenu">
+        <button type="button" role="tab" id="tab-people" aria-selected="true" aria-controls="panel-people" data-tab="people">👥<br />Personer</button>
+        <button type="button" role="tab" id="tab-chapters" aria-selected="false" aria-controls="panel-chapters" data-tab="chapters">📜<br />Kapitler</button>
+        <button type="button" role="tab" id="tab-glossary" aria-selected="false" aria-controls="panel-glossary" data-tab="glossary">⚓<br />Ordliste</button>
+        <button type="button" role="tab" id="tab-lookup" aria-selected="false" aria-controls="panel-lookup" data-tab="lookup">🔍<br />Opslag</button>
+      </nav>
+    </div>
+
+    <main>
+      <section class="tab-panel" id="panel-people" role="tabpanel" aria-labelledby="tab-people">
+        <p class="hint" id="people-hint"></p>
+        <div id="people-list"></div>
+      </section>
+
+      <section class="tab-panel" id="panel-chapters" role="tabpanel" aria-labelledby="tab-chapters" hidden>
+        <p class="hint" id="chapters-hint"></p>
+        <div id="chapters-list"></div>
+      </section>
+
+      <section class="tab-panel" id="panel-glossary" role="tabpanel" aria-labelledby="tab-glossary" hidden>
+        <div class="search-row">
+          <input type="search" id="glossary-search" placeholder="Søg i ord og definitioner…" autocomplete="off" />
+        </div>
+        <div id="glossary-list"></div>
+      </section>
+
+      <section class="tab-panel" id="panel-lookup" role="tabpanel" aria-labelledby="tab-lookup" hidden>
+        <p class="hint">Åbn en fritekstordbog i browseren. Ingen AI og ingen API-nøgle — du forlader appen i et nyt faneblad.</p>
+        <form class="lookup-form" id="lookup-form">
+          <label for="lookup-word">Ord eller udtryk</label>
+          <input type="text" id="lookup-word" required autocomplete="off" placeholder="fx larboard, leviathan …" />
+          <div class="lookup-buttons">
+            <button type="button" class="btn-secondary" id="lookup-wiktionary" data-service="wiktionary">Wiktionary (eng.)</button>
+            <button type="button" class="btn-secondary" id="lookup-wikipedia" data-service="wikipedia">Wikipedia (eng.)</button>
+            <button type="button" class="btn-secondary" id="lookup-ordnet" data-service="ordnet">Ordnet.dk</button>
+          </div>
+        </form>
+        <p class="note-small">Tip: Brug <strong>Ordnet</strong> til dansk; <strong>Wiktionary</strong> til ældre/engelsk søfartssprog.</p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <h2 id="about-title">Om indhold og kilder</h2>
+    <div class="about-body">
+      <p><strong>Selve romanen</strong> (*Moby-Dick*, 1851) er i <strong>public domain</strong> i de fleste lande. Den kan frit læses og genbruges i uddrag.</p>
+      <p><strong>Denne app</strong> bruger <strong>korte engelske uddrag</strong> fra starten af hvert kapitel, hentet fra <strong>Project Gutenberg</strong> (e-bog nr. 2701). Det er ikke fuld tekst, men citatagtige uddrag under Gutenbergs vilkår.</p>
+      <p><strong>Andet gratis materiale</strong> du selv kan bruge ved siden af:</p>
+      <ul>
+        <li><strong>Wikisource</strong> — fuld engelsk udgave med kapitel-links (wikimedia, frit indhold).</li>
+        <li><strong>LibriVox</strong> — lydbog af public domain-teksten.</li>
+        <li><strong>Wikipedia</strong> — oversigtsartikel m.m. under <em>Creative Commons BY-SA</em> (kræver korrekt attribution hvis du kopierer tekst).</li>
+      </ul>
+      <p><strong>Vi har <em>ikke</em> kopieret</strong> kapitelresuméer fra kommercielle study guides (fx SparkNotes, CliffsNotes, Shmoop m.fl.) — de er typisk ophavsretsligt beskyttede. Moderne <strong>danske oversættelser</strong> er ligeledes ikke frie at aftrykke.</p>
+      <p class="about-links">
+        <a href="https://www.gutenberg.org/ebooks/2701" target="_blank" rel="noopener noreferrer">Gutenberg #2701</a>
+        ·
+        <a href="https://en.wikisource.org/wiki/Moby-Dick_(1851)_US_edition" target="_blank" rel="noopener noreferrer">Wikisource</a>
+        ·
+        <a href="https://en.wikipedia.org/wiki/Moby-Dick" target="_blank" rel="noopener noreferrer">Wikipedia</a>
+      </p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="primary" id="about-close">Luk</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+import { CHARS, GLOSSARY } from './data.js';
+import { CHAPTER_SUMMARIES } from './summaries.js';
+
+const CHAPTER_MAX = 135;
+const LS_CHAPTER = 'current_chapter';
+
+/** @type {Map<number, { n: number, title: string, excerpt: string }>} */
+const summaryByN = new Map(CHAPTER_SUMMARIES.map((row) => [row.n, row]));
+
+const el = {
+  chSlider: document.getElementById('ch-slider'),
+  chInput: document.getElementById('ch-input'),
+  peopleHint: document.getElementById('people-hint'),
+  peopleList: document.getElementById('people-list'),
+  chaptersHint: document.getElementById('chapters-hint'),
+  chaptersList: document.getElementById('chapters-list'),
+  glossarySearch: document.getElementById('glossary-search'),
+  glossaryList: document.getElementById('glossary-list'),
+  lookupForm: document.getElementById('lookup-form'),
+  lookupWord: document.getElementById('lookup-word'),
+  btnAbout: document.getElementById('btn-about'),
+  aboutDialog: document.getElementById('about-dialog'),
+  aboutClose: document.getElementById('about-close'),
+};
+
+const tabButtons = [...document.querySelectorAll('.tabs [role="tab"]')];
+const tabPanels = {
+  people: document.getElementById('panel-people'),
+  chapters: document.getElementById('panel-chapters'),
+  glossary: document.getElementById('panel-glossary'),
+  lookup: document.getElementById('panel-lookup'),
+};
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function clampChapter(n) {
+  const x = Number.parseInt(String(n), 10);
+  if (Number.isNaN(x)) return 1;
+  return Math.min(CHAPTER_MAX, Math.max(1, x));
+}
+
+function loadChapter() {
+  const raw = localStorage.getItem(LS_CHAPTER);
+  return clampChapter(raw != null ? raw : 1);
+}
+
+let currentChapter = loadChapter();
+
+function saveChapter() {
+  localStorage.setItem(LS_CHAPTER, String(currentChapter));
+}
+
+function setChapterControls() {
+  el.chSlider.value = String(currentChapter);
+  el.chInput.value = String(currentChapter);
+}
+
+function renderPeople() {
+  const visible = CHARS.filter((c) => c.ch <= currentChapter);
+  el.peopleHint.textContent = `${visible.length} personer introduceret t.o.m. kapitel ${currentChapter}`;
+  if (visible.length === 0) {
+    el.peopleList.innerHTML = '<p class="empty-state">Ingen personer i data til dette kapitel endnu.</p>';
+    return;
+  }
+  el.peopleList.innerHTML = visible
+    .map(
+      (c) => `
+    <article class="card">
+      <h3><span aria-hidden="true">${c.em}</span> ${escapeHtml(c.name)}</h3>
+      <div class="meta">${escapeHtml(c.role)} · første gang kap. ${c.ch}</div>
+      <p>${escapeHtml(c.desc)}</p>
+    </article>`,
+    )
+    .join('');
+}
+
+function chapterBodyHtml(n) {
+  const row = summaryByN.get(n);
+  if (!row) {
+    return '<p class="err">Mangler uddrag for dette kapitel.</p>';
+  }
+  const title = escapeHtml(row.title);
+  const excerpt = escapeHtml(row.excerpt);
+  return `
+    <p class="meta">Engelsk kapiteltitel: <em>${title}</em></p>
+    <p class="excerpt-en">${excerpt}</p>
+    <p class="meta">Uddrag fra Herman Melville (1851), via Project Gutenberg #2701 — public domain.</p>
+  `;
+}
+
+function renderChapters() {
+  el.chaptersHint.textContent =
+    'Kapitler 1–' +
+    currentChapter +
+    ': korte uddrag på engelsk fra kapitlernes begyndelse (ikke fuld tekst). Spoilere kan forekomme i uddragene.';
+
+  const frag = document.createDocumentFragment();
+  for (let n = 1; n <= currentChapter; n++) {
+    const det = document.createElement('details');
+    det.className = 'chapter-item';
+    det.dataset.chapter = String(n);
+    const sum = document.createElement('summary');
+    const row = summaryByN.get(n);
+    sum.textContent = row ? `Kapitel ${n} · ${row.title}` : `Kapitel ${n}`;
+    const body = document.createElement('div');
+    body.className = 'chapter-body';
+    body.innerHTML = chapterBodyHtml(n);
+    det.append(sum, body);
+    frag.appendChild(det);
+  }
+  el.chaptersList.innerHTML = '';
+  el.chaptersList.appendChild(frag);
+}
+
+function renderGlossary(filter) {
+  const q = (filter || '').trim().toLowerCase();
+  const rows = !q
+    ? GLOSSARY
+    : GLOSSARY.filter(
+        (g) =>
+          g.word.toLowerCase().includes(q) ||
+          g.def.toLowerCase().includes(q),
+      );
+  if (rows.length === 0) {
+    el.glossaryList.innerHTML = '<p class="empty-state">Ingen match.</p>';
+    return;
+  }
+  el.glossaryList.innerHTML = rows
+    .map(
+      (g) => `
+    <article class="card">
+      <h3>${escapeHtml(g.word)}</h3>
+      <p>${escapeHtml(g.def)}</p>
+    </article>`,
+    )
+    .join('');
+}
+
+function selectTab(id) {
+  tabButtons.forEach((b) => {
+    const on = b.dataset.tab === id;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  Object.entries(tabPanels).forEach(([key, panel]) => {
+    if (!panel) return;
+    panel.hidden = key !== id;
+  });
+}
+
+function openLookup(service) {
+  const word = el.lookupWord.value.trim();
+  if (!word) {
+    el.lookupWord.focus();
+    return;
+  }
+  const enc = encodeURIComponent(word);
+  let url = '';
+  if (service === 'wiktionary') {
+    url = `https://en.wiktionary.org/wiki/Special:Search?search=${enc}`;
+  } else if (service === 'wikipedia') {
+    url = `https://en.wikipedia.org/wiki/Special:Search?search=${enc}`;
+  } else if (service === 'ordnet') {
+    url = `https://ordnet.dk/ddo/ordbog?query=${enc}`;
+  }
+  if (url) window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+el.chSlider.addEventListener('input', () => {
+  currentChapter = clampChapter(el.chSlider.value);
+  el.chInput.value = String(currentChapter);
+  saveChapter();
+  renderPeople();
+  renderChapters();
+});
+
+el.chInput.addEventListener('change', () => {
+  currentChapter = clampChapter(el.chInput.value);
+  setChapterControls();
+  saveChapter();
+  renderPeople();
+  renderChapters();
+});
+
+tabButtons.forEach((b) => {
+  b.addEventListener('click', () => selectTab(b.dataset.tab));
+});
+
+el.glossarySearch.addEventListener('input', () => {
+  renderGlossary(el.glossarySearch.value);
+});
+
+el.btnAbout.addEventListener('click', () => {
+  el.aboutDialog.showModal();
+});
+
+el.aboutClose.addEventListener('click', () => {
+  el.aboutDialog.close();
+});
+
+el.lookupForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  openLookup('wiktionary');
+});
+
+document.querySelectorAll('[data-service]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    openLookup(btn.getAttribute('data-service'));
+  });
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+}
+
+setChapterControls();
+renderPeople();
+renderChapters();
+renderGlossary('');
