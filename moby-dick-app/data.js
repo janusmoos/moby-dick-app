@@ -1,17 +1,167 @@
+/**
+ * Personer: ch = første gang figuren indgår (styre hvem der vises).
+ * notes[] = tekstbidder der låses op fra og med note.ch (ingen spoilere for senere kapitler).
+ */
 export const CHARS = [
-  { name: 'Ishmael', ch: 1, role: 'Fortæller', em: '✍️', desc: 'En ung, filosofisk mand fra Manhattan, der søger til søs for at flygte fra livets tristesse. Han er bogens jeg-fortæller og læserens guide om bord på Pequod.' },
-  { name: 'Queequeg', ch: 3, role: 'Harpuner', em: '🗡️', desc: 'En dygtig harpuner fra den fiktive Stillehavsø Kokovoko. Trods sit vilde udseende er han generøs og modig, og han bliver Ishmaels nære ven.' },
-  { name: 'Captain Peleg', ch: 16, role: 'Medejer af Pequod', em: '⚓', desc: 'En pensioneret hvalfangerkaptajn og en af Pequods Quaker-ejere. Bister men retfærdig – han tager sig af hyringen af besætningen.' },
-  { name: 'Captain Bildad', ch: 16, role: 'Medejer af Pequod', em: '📖', desc: 'Den anden Quaker-medejer af Pequod. Berygtet for sin gerrighed med mandskabers hyre, men dybt from i ord og fremtoning.' },
-  { name: 'Elijah', ch: 19, role: 'Profet', em: '🔮', desc: 'En dunkel, tilsyneladende sindssyg fremmede på kajen i Nantucket, der antyder uhyggelige ting om kaptajn Ahab og den kommende sejlads.' },
-  { name: 'Starbuck', ch: 26, role: 'Førstyrmand', em: '⭐', desc: 'En mager, stødig nantucketer og Pequods førstyrmand. Dybt moralsk og religiøs – han sætter forsigtighed og fornuft over dumdristighed.' },
-  { name: 'Stubb', ch: 27, role: 'Andenstyrmand', em: '💨', desc: 'Pequods godmodige andenstyrmand fra Cape Cod, altid med piben i munden. Han møder fare med afslappet humor og livsglæde.' },
-  { name: 'Flask', ch: 27, role: 'Tredjestyrman', em: '🎯', desc: 'Pequods korte, kampivrige tredjestyrman fra Marthas Vineyard. Aggressiv og fantasiløs – for ham er hvalfangst ren sport.' },
-  { name: 'Tashtego', ch: 27, role: 'Harpuner', em: '🪶', desc: 'En stolt Gay Head-indianer (Wampanoag) og harpuner i Stubbs båd. Dygtig og frygtløs i jagten.' },
-  { name: 'Daggoo', ch: 27, role: 'Harpuner', em: '🌍', desc: 'En høj afrikansk harpuner i Flasks båd. Værdig og imponerende – en af Pequods mest markante skikkelser.' },
-  { name: 'Pip', ch: 27, role: 'Kahytdreng', em: '🥁', desc: 'En ung og lystig sort dreng fra Alabama, der tjener som skibets kahytdreng og tamburinspiller.' },
-  { name: 'Captain Ahab', ch: 28, role: 'Kaptajn på Pequod', em: '🌊', desc: 'Pequods mørke, magnetiske kaptajn. En erfaren hvalfanger fra Nantucket, der går på et proteseben af hvalben. Hans tilstedeværelse mærkes, længe inden han viser sig.' },
-  { name: 'Fedallah', ch: 48, role: 'Ahabs harpuner', em: '🌙', desc: 'En gådefuld parsee med en lang hvidstribet turban, skjult i Ahabs hemmelige bådbesætning. Stille og fremmed for denne verden.' },
+  {
+    name: 'Ishmael',
+    ch: 1,
+    role: 'Fortæller',
+    notes: [
+      {
+        ch: 1,
+        text: 'En ung, filosofisk mand fra Manhattan, der søger til søs for at flygte fra livets tristesse. Han er bogens jeg-fortæller og læserens guide om bord på Pequod.',
+      },
+      {
+        ch: 15,
+        text: 'Han tegner sig på et hvalfartøj med både ærefrygt og ironi — og finder i bunkkammeraten et uventet venskab, der sætter hans fordomme under pres.',
+      },
+    ],
+  },
+  {
+    name: 'Queequeg',
+    ch: 3,
+    role: 'Harpuner',
+    notes: [
+      {
+        ch: 3,
+        text: 'En dygtig harpuner fra den fiktive Stillehavsø Kokovoko. Trods sit vilde udseende er han generøs og modig, og han bliver Ishmaels nære ven.',
+      },
+      {
+        ch: 10,
+        text: 'Som harpuner bærer han sit håndværk med ro; hans værdighed og loyalitet viser sig i handling mere end i lange forklaringer.',
+      },
+    ],
+  },
+  {
+    name: 'Captain Peleg',
+    ch: 16,
+    role: 'Medejer af Pequod',
+    notes: [
+      {
+        ch: 16,
+        text: 'En pensioneret hvalfangerkaptajn og en af Pequods Quaker-ejere. Bister men retfærdig – han tager sig af hyringen af besætningen.',
+      },
+    ],
+  },
+  {
+    name: 'Captain Bildad',
+    ch: 16,
+    role: 'Medejer af Pequod',
+    notes: [
+      {
+        ch: 16,
+        text: 'Den anden Quaker-medejer af Pequod. Berygtet for sin gerrighed med mandskabers hyre, men dybt from i ord og fremtoning.',
+      },
+    ],
+  },
+  {
+    name: 'Elijah',
+    ch: 19,
+    role: 'Profet',
+    notes: [
+      {
+        ch: 19,
+        text: 'En dunkel, tilsyneladende sindssyg fremmede på kajen i Nantucket, der antyder uhyggelige ting om kaptajn Ahab og den kommende sejlads.',
+      },
+    ],
+  },
+  {
+    name: 'Starbuck',
+    ch: 26,
+    role: 'Førstyrmand',
+    notes: [
+      {
+        ch: 26,
+        text: 'En mager, stødig nantucketer og Pequods førstyrmand. Dybt moralsk og religiøs – han sætter forsigtighed og fornuft over dumdristighed.',
+      },
+      {
+        ch: 36,
+        text: 'Hans pligtfølelse over for skibet og mandskabet står i spænding til kaptajnens vilje — en konflikt der ulmer under overfladen.',
+      },
+    ],
+  },
+  {
+    name: 'Stubb',
+    ch: 27,
+    role: 'Andenstyrmand',
+    notes: [
+      {
+        ch: 27,
+        text: 'Pequods godmodige andenstyrmand fra Cape Cod, altid med piben i munden. Han møder fare med afslappet humor og livsglæde.',
+      },
+    ],
+  },
+  {
+    name: 'Flask',
+    ch: 27,
+    role: 'Tredjestyrman',
+    notes: [
+      {
+        ch: 27,
+        text: 'Pequods korte, kampivrige tredjestyrman fra Marthas Vineyard. Aggressiv og fantasiløs – for ham er hvalfangst ren sport.',
+      },
+    ],
+  },
+  {
+    name: 'Tashtego',
+    ch: 27,
+    role: 'Harpuner',
+    notes: [
+      {
+        ch: 27,
+        text: 'En stolt Gay Head-indianer (Wampanoag) og harpuner i Stubbs båd. Dygtig og frygtløs i jagten.',
+      },
+    ],
+  },
+  {
+    name: 'Daggoo',
+    ch: 27,
+    role: 'Harpuner',
+    notes: [
+      {
+        ch: 27,
+        text: 'En høj afrikansk harpuner i Flasks båd. Værdig og imponerende – en af Pequods mest markante skikkelser.',
+      },
+    ],
+  },
+  {
+    name: 'Pip',
+    ch: 27,
+    role: 'Kahytdreng',
+    notes: [
+      {
+        ch: 27,
+        text: 'En ung og lystig sort dreng fra Alabama, der tjener som skibets kahytdreng og tamburinspiller.',
+      },
+    ],
+  },
+  {
+    name: 'Captain Ahab',
+    ch: 28,
+    role: 'Kaptajn på Pequod',
+    notes: [
+      {
+        ch: 28,
+        text: 'Pequods mørke, magnetiske kaptajn. En erfaren hvalfanger fra Nantucket, der går på et proteseben af hvalben. Hans tilstedeværelse mærkes, længe inden han viser sig.',
+      },
+      {
+        ch: 36,
+        text: 'På dækket folder hans autoritet sig ud: besætningen føler både frygt og fascination, og hans mål træder tydeligere frem for dem, der lytter.',
+      },
+    ],
+  },
+  {
+    name: 'Fedallah',
+    ch: 48,
+    role: 'Ahabs harpuner',
+    notes: [
+      {
+        ch: 48,
+        text: 'En gådefuld parsee med en lang hvidstribet turban, skjult i Ahabs hemmelige bådbesætning. Stille og fremmed for denne verden.',
+      },
+    ],
+  },
 ];
 
 export const GLOSSARY = [

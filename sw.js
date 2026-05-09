@@ -1,4 +1,4 @@
-const CACHE = 'moby-v8';
+const CACHE = 'moby-v9';
 const ASSETS = [
   './',
   './index.html',

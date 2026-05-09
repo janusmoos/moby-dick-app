@@ -17,6 +17,7 @@ const el = {
   chSlider: document.getElementById('ch-slider'),
   chInput: document.getElementById('ch-input'),
   peopleHint: document.getElementById('people-hint'),
+  peopleSearch: document.getElementById('people-search'),
   peopleList: document.getElementById('people-list'),
   chaptersHint: document.getElementById('chapters-hint'),
   chaptersList: document.getElementById('chapters-list'),
@@ -67,11 +68,58 @@ function setChapterControls() {
   el.chInput.value = String(currentChapter);
 }
 
+/** @param {{ notes?: { ch: number, text: string }[] }} c */
+function unlockedNotes(c, cap) {
+  const rows = c.notes || [];
+  return rows.filter((n) => n.ch <= cap).sort((a, b) => a.ch - b.ch);
+}
+
+/** @param {{ notes?: { ch: number, text: string }[] }} c */
+function unlockedNotesSearchBlob(c, cap) {
+  return unlockedNotes(c, cap)
+    .map((n) => n.text)
+    .join(' ');
+}
+
+/** @param {{ notes?: { ch: number, text: string }[] }} c */
+function formatPersonNotesHtml(c) {
+  const notes = unlockedNotes(c, currentChapter);
+  if (notes.length === 0) {
+    return '<p class="empty-state">Ingen beskrivelse låst op endnu for dit læsested — flyt kapitel-slideren frem, eller tilføj note-data.</p>';
+  }
+  const multi = notes.length > 1;
+  return `<div class="person-notes">${notes
+    .map(
+      (n, i) => `
+    <div class="person-note${i > 0 ? ' person-note--follow' : ''}">
+      ${multi ? `<p class="meta person-note-from">Kap. ${n.ch}</p>` : ''}
+      <p>${escapeHtml(n.text)}</p>
+    </div>`,
+    )
+    .join('')}</div>`;
+}
+
 function renderPeople() {
-  const visible = CHARS.filter((c) => c.ch <= currentChapter);
-  el.peopleHint.textContent = `${visible.length} personer introduceret t.o.m. kapitel ${currentChapter}`;
-  if (visible.length === 0) {
+  const q = (el.peopleSearch && el.peopleSearch.value ? el.peopleSearch.value : '').trim().toLowerCase();
+  const introduced = CHARS.filter((c) => c.ch <= currentChapter);
+  const visible = !q
+    ? introduced
+    : introduced.filter((c) => {
+        const blob =
+          `${c.name} ${c.role} ${unlockedNotesSearchBlob(c, currentChapter)}`.toLowerCase();
+        return blob.includes(q);
+      });
+
+  el.peopleHint.textContent =
+    `${introduced.length} personer introduceret t.o.m. kapitel ${currentChapter}. ` +
+    `Tekst vises kun for kap. ≤ ${currentChapter} (ingen spoilere fra senere kapitelnoter).`;
+
+  if (introduced.length === 0) {
     el.peopleList.innerHTML = '<p class="empty-state">Ingen personer i data til dette kapitel endnu.</p>';
+    return;
+  }
+  if (visible.length === 0) {
+    el.peopleList.innerHTML = '<p class="empty-state">Ingen match — prøv et andet søgeord.</p>';
     return;
   }
   el.peopleList.innerHTML = visible
@@ -80,7 +128,7 @@ function renderPeople() {
     <article class="card">
       <h3>${wcUse('wc-face', 'wc-svg')} ${escapeHtml(c.name)}</h3>
       <div class="meta">${escapeHtml(c.role)} · første gang kap. ${c.ch}</div>
-      <p>${escapeHtml(c.desc)}</p>
+      ${formatPersonNotesHtml(c)}
     </article>`,
     )
     .join('');
@@ -200,6 +248,10 @@ tabButtons.forEach((b) => {
 
 el.glossarySearch.addEventListener('input', () => {
   renderGlossary(el.glossarySearch.value);
+});
+
+el.peopleSearch.addEventListener('input', () => {
+  renderPeople();
 });
 
 el.btnAbout.addEventListener('click', () => {
