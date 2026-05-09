@@ -3,8 +3,8 @@
   "short_name": "Moby Dick",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#12111e",
-  "theme_color": "#12111e",
+  "background_color": "#0a1628",
+  "theme_color": "#0a1628",
   "icons": [
     {
       "src": "icons/icon-192.png",
