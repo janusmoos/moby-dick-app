@@ -1,5 +1,6 @@
 import { CHARS, GLOSSARY } from './data.js';
 import { CHAPTER_SUMMARIES } from './summaries.js';
+import { RESOURCE_SECTIONS } from './resources.js';
 
 const CHAPTER_MAX = 135;
 const LS_CHAPTER = 'current_chapter';
@@ -21,6 +22,8 @@ const el = {
   btnAbout: document.getElementById('btn-about'),
   aboutDialog: document.getElementById('about-dialog'),
   aboutClose: document.getElementById('about-close'),
+  resourcesHint: document.getElementById('resources-hint'),
+  resourcesMount: document.getElementById('resources-mount'),
 };
 
 const tabButtons = [...document.querySelectorAll('.tabs [role="tab"]')];
@@ -29,6 +32,7 @@ const tabPanels = {
   chapters: document.getElementById('panel-chapters'),
   glossary: document.getElementById('panel-glossary'),
   lookup: document.getElementById('panel-lookup'),
+  resources: document.getElementById('panel-resources'),
 };
 
 function escapeHtml(s) {
@@ -153,6 +157,48 @@ function selectTab(id) {
   });
 }
 
+function renderResourceItem(item) {
+  const parts = [];
+  parts.push(`<article class="card resource-card">`);
+  parts.push(`<h3>${escapeHtml(item.title)}</h3>`);
+  parts.push(`<p>${escapeHtml(item.body)}</p>`);
+  if (item.image && item.image.src) {
+    const cap = item.imageCredit ? `<figcaption class="img-credit">${escapeHtml(item.imageCredit)}</figcaption>` : '';
+    parts.push(
+      `<figure class="resource-figure"><img loading="lazy" decoding="async" src="${escapeHtml(item.image.src)}" alt="${escapeHtml(item.image.alt || '')}"/>${cap}</figure>`,
+    );
+  }
+  if (item.embed && item.embed.src) {
+    const h = Number(item.embed.height) || 400;
+    parts.push('<p class="meta">Indlejret side — vises ikke, hvis udgiveren blokerer iframe:</p>');
+    parts.push(
+      `<div class="embed-shell"><iframe src="${escapeHtml(item.embed.src)}" title="${escapeHtml(item.embed.title || item.title)}" style="height:${h}px" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>`,
+    );
+  }
+  if (item.link) {
+    parts.push(
+      `<p><a class="btn-secondary resource-open" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Åbn i browser ↗</a></p>`,
+    );
+  }
+  if (item.extraLink && item.extraLink.href) {
+    parts.push(
+      `<p><a class="resource-extra" href="${escapeHtml(item.extraLink.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.extraLink.label)} ↗</a></p>`,
+    );
+  }
+  parts.push(`<p class="attribution">${escapeHtml(item.attribution)}</p>`);
+  parts.push('</article>');
+  return parts.join('\n');
+}
+
+function renderResources() {
+  el.resourcesHint.textContent =
+    'Kuraterede links, billeder (Wikimedia m.fl.) og indlejringer. Privat brug — følg altid kildernes ophavsret og vilkår.';
+  el.resourcesMount.innerHTML = RESOURCE_SECTIONS.map(
+    (sec) =>
+      `<section class="resource-section" aria-label="${escapeHtml(sec.title)}"><h2 class="resource-h2">${escapeHtml(sec.title)}</h2><div class="resource-items">${sec.items.map(renderResourceItem).join('')}</div></section>`,
+  ).join('');
+}
+
 function openLookup(service) {
   const word = el.lookupWord.value.trim();
   if (!word) {
@@ -222,3 +268,4 @@ setChapterControls();
 renderPeople();
 renderChapters();
 renderGlossary('');
+renderResources();

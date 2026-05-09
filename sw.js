@@ -1,4 +1,4 @@
-const CACHE = 'moby-v2';
+const CACHE = 'moby-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './app.js',
   './data.js',
   './summaries.js',
+  './resources.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
