@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#12111e" />
+  <meta name="theme-color" content="#0f1f35" />
   <meta name="description" content="Læseguide til Herman Melvilles Moby Dick — personer, kapiteluddrag, ordliste og eksterne ordbøger." />
   <title>Moby Dick Læseguide</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="stylesheet" href="style.css" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
 </head>
@@ -14,8 +15,20 @@
   <div class="app-shell">
     <div class="sticky-top">
       <header class="app-header">
-        <h1>🐋 Moby Dick <span>Læseguide</span></h1>
-        <button type="button" class="btn-icon" id="btn-about" aria-label="Om kilder og indhold">ℹ️</button>
+        <div class="brand" aria-hidden="false">
+          <img
+            class="app-logo"
+            src="icons/icon-192.png"
+            width="44"
+            height="44"
+            alt=""
+            decoding="async"
+          />
+          <h1>Moby Dick <span>Læseguide</span></h1>
+        </div>
+        <button type="button" class="btn-icon" id="btn-about" aria-label="Om kilder og indhold">
+          <svg class="wc-svg wc-svg--btn" aria-hidden="true" focusable="false"><use href="icons/woodcut-icons.svg#wc-info"/></svg>
+        </button>
       </header>
 
       <section class="chapter-bar" aria-label="Aktuelt kapitel">
@@ -25,10 +38,22 @@
       </section>
 
       <nav class="tabs" role="tablist" aria-label="Hovedmenu">
-        <button type="button" role="tab" id="tab-people" aria-selected="true" aria-controls="panel-people" data-tab="people">👥<br />Personer</button>
-        <button type="button" role="tab" id="tab-chapters" aria-selected="false" aria-controls="panel-chapters" data-tab="chapters">📜<br />Kapitler</button>
-        <button type="button" role="tab" id="tab-glossary" aria-selected="false" aria-controls="panel-glossary" data-tab="glossary">⚓<br />Ordliste</button>
-        <button type="button" role="tab" id="tab-lookup" aria-selected="false" aria-controls="panel-lookup" data-tab="lookup">🔍<br />Opslag</button>
+        <button type="button" role="tab" id="tab-people" aria-selected="true" aria-controls="panel-people" data-tab="people">
+          <svg class="wc-svg wc-svg--tab" aria-hidden="true" focusable="false"><use href="icons/woodcut-icons.svg#wc-people"/></svg>
+          <span>Personer</span>
+        </button>
+        <button type="button" role="tab" id="tab-chapters" aria-selected="false" aria-controls="panel-chapters" data-tab="chapters">
+          <svg class="wc-svg wc-svg--tab" aria-hidden="true" focusable="false"><use href="icons/woodcut-icons.svg#wc-scroll"/></svg>
+          <span>Kapitler</span>
+        </button>
+        <button type="button" role="tab" id="tab-glossary" aria-selected="false" aria-controls="panel-glossary" data-tab="glossary">
+          <svg class="wc-svg wc-svg--tab" aria-hidden="true" focusable="false"><use href="icons/woodcut-icons.svg#wc-anchor"/></svg>
+          <span>Ordliste</span>
+        </button>
+        <button type="button" role="tab" id="tab-lookup" aria-selected="false" aria-controls="panel-lookup" data-tab="lookup">
+          <svg class="wc-svg wc-svg--tab" aria-hidden="true" focusable="false"><use href="icons/woodcut-icons.svg#wc-search"/></svg>
+          <span>Opslag</span>
+        </button>
       </nav>
     </div>
 
@@ -44,7 +69,8 @@
       </section>
 
       <section class="tab-panel" id="panel-glossary" role="tabpanel" aria-labelledby="tab-glossary" hidden>
-        <div class="search-row">
+        <div class="search-row search-row--wc">
+          <svg class="wc-svg" aria-hidden="true" focusable="false"><use href="icons/woodcut-icons.svg#wc-search"/></svg>
           <input type="search" id="glossary-search" placeholder="Søg i ord og definitioner…" autocomplete="off" />
         </div>
         <div id="glossary-list"></div>
